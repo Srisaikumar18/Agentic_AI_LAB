@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Please wait...{% endblock %}
+{% block content %}
+
+<div style="text-align:center; padding: 60px 0 40px;">
+
+  <!-- Animated spinner -->
+  <div style="margin-bottom:28px;">
+    <div id="spinner" style="
+      display:inline-block;
+      width:52px; height:52px;
+      border:4px solid #e8e4de;
+      border-top-color:#e07a2a;
+      border-radius:50%;
+      animation:spin 0.9s linear infinite;">
+    </div>
+  </div>
+
+  <h1 style="font-size:22px; font-weight:700; color:#111; margin-bottom:10px;">
+    {{ message }}
+  </h1>
+  <p style="font-size:15px; color:#888; max-width:380px; margin:0 auto 32px;">
+    {{ detail }}
+  </p>
+
+  <!-- Progress dots -->
+  <div id="dots" style="font-size:22px; letter-spacing:6px; color:#e07a2a; margin-bottom:32px;">
+    ···
+  </div>
+
+  <!-- Status message (updated by JS) -->
+  <div id="status-msg" style="font-size:13px; color:#bbb;">Connecting to AI...</div>
+
+</div>
+
+<style>
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+  // Animate the dots
+  const dotFrames = ['·  ', '·· ', '···', ' ··', '  ·'];
+  let dotIdx = 0;
+  setInterval(() => {
+    document.getElementById('dots').textContent = dotFrames[dotIdx++ % dotFrames.length];
+  }, 300);
+
+  // Poll job status every 1.2 seconds
+  const pollUrl = "{{ poll_url }}";
+  const messages = [
+    "Connecting to AI...",
+    "Analysing photo metadata...",
+    "Planning chapters...",
+    "Writing captions...",
+    "Almost there...",
+    "Finalising results..."
+  ];
+  let msgIdx = 0;
+
+  function poll() {
+    fetch(pollUrl)
+      .then(r => r.json())
+      .then(data => {
+        if (data.status === "done" && data.redirect) {
+          document.getElementById('status-msg').textContent = "Done! Loading results...";
+          window.location.href = data.redirect;
+        } else if (data.status === "error") {
+          document.getElementById('status-msg').textContent = "Error: " + data.error;
+          document.getElementById('spinner').style.borderTopColor = "#cc3333";
+        } else {
+          // Cycle through friendly status messages
+          msgIdx = (msgIdx + 1) % messages.length;
+          document.getElementById('status-msg').textContent = messages[msgIdx];
+          setTimeout(poll, 1200);
+        }
+      })
+      .catch(() => setTimeout(poll, 2000));
+  }
+
+  setTimeout(poll, 800);
+</script>
+
+{% endblock %}

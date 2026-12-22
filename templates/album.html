@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "macros.html" import photo_thumb %}
+{% block title %}Your Album{% endblock %}
+{% block content %}
+
+<div class="heading">
+  <div class="label">Step 4 of 4 — Done!</div>
+  <h1>Your Curated Album</h1>
+  <p>{{ chapters|length }} chapters &nbsp;·&nbsp; {{ total_kept }} photos kept &nbsp;·&nbsp; Saved {{ timestamp[:16].replace('T', ' at ') }}</p>
+</div>
+
+<div class="notice notice-green" style="margin-bottom:24px;">
+  ✅ &nbsp;Album exported to <code>curated_album.html</code> and <code>curated_album.md</code> in your project folder.
+</div>
+
+{% for ch in chapters %}
+<div class="chapter-heading">{{ ch.chapter_title }}</div>
+
+<div class="photo-grid" style="margin-bottom:12px;">
+  {% for fn in ch.kept_photos %}
+  {% set p = photo_map.get(fn, {}) %}
+  <div class="photo-card {% if fn == ch.cover_photo %}cover{% endif %}">
+      {{ photo_thumb(fn, available_photos, is_cover=(fn == ch.cover_photo)) }}
+      <div class="photo-body">
+      {% if fn == ch.cover_photo %}
+        <div class="photo-cover-tag">★ Cover Photo</div>
+      {% endif %}
+      <div style="font-size:15px; font-weight:600; color:#222; margin-bottom:4px;">
+        {{ fn.replace('.jpg','').replace('_',' ') | title }}
+      </div>
+      <div class="photo-name">{{ fn }}</div>
+      <div class="photo-caption">"{{ ch.captions.get(fn, '') }}"</div>
+      {% if p %}
+      <div class="photo-scene">{{ p.get('scene_description', '') }}</div>
+      {% if p.get('people_detected') %}
+      <div style="font-size:12px; color:#bbb; margin-top:6px;">
+        👤 {{ p.people_detected | join(', ') }}
+      </div>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+
+<div class="btn-row" style="margin-top:16px;">
+  <a href="/review" class="btn btn-secondary">← Back to Review</a>
+  <a href="/" class="btn btn-secondary">Start Over</a>
+  <a href="/download-html" class="btn btn-primary">⬇ Download Album</a>
+</div>
+
+{% endblock %}

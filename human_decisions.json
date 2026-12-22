@@ -1,0 +1,53 @@
+{
+  "timestamp": "2026-12-21T22:23:44.649520",
+  "chapters": [
+    {
+      "chapter_title": "Paris — City of Light",
+      "day": "Day 1",
+      "location": "Paris",
+      "cover_photo": "paris_day1_eiffel_001.jpg",
+      "kept_photos": [
+        "paris_day1_eiffel_001.jpg",
+        "paris_day1_cafe_004.jpg",
+        "paris_day1_eiffel_002.jpg"
+      ],
+      "captions": {
+        "paris_day1_eiffel_001.jpg": "First glimpse of the iron lady — hearts full, cameras ready.",
+        "paris_day1_cafe_004.jpg": "An espresso, a croissant, and absolutely nowhere else to be.",
+        "paris_day1_eiffel_002.jpg": ""
+      }
+    },
+    {
+      "chapter_title": "Swiss Alps — Into the Heights",
+      "day": "Day 2",
+      "location": "Swiss Alps",
+      "cover_photo": "alps_day2_summit_007.jpg",
+      "kept_photos": [
+        "alps_day2_hike_006.jpg",
+        "alps_day2_summit_007.jpg",
+        "alps_day2_lake_008.jpg"
+      ],
+      "captions": {
+        "alps_day2_hike_006.jpg": "Dawn on the trail. The Alps said hello with every breath of cold air.",
+        "alps_day2_summit_007.jpg": "Top of the world. Every step was worth it.",
+        "alps_day2_lake_008.jpg": "Still waters, still mind. The glacial lake held the whole sky."
+      }
+    },
+    {
+      "chapter_title": "Venice — Drifting Through Time",
+      "day": "Day 3",
+      "location": "Venice",
+      "cover_photo": "venice_day3_sunset_012.jpg",
+      "kept_photos": [
+        "venice_day3_canal_010.jpg",
+        "venice_day3_piazza_011.jpg",
+        "venice_day3_sunset_012.jpg"
+      ],
+      "captions": {
+        "venice_day3_canal_010.jpg": "Venice by gondola — the city that moves at the pace of water.",
+        "venice_day3_piazza_011.jpg": "San Marco at its grandest. Even the pigeons felt the occasion.",
+        "venice_day3_sunset_012.jpg": "The last light over the Rialto. Some trips don't end — they linger."
+      }
+    }
+  ]
+}

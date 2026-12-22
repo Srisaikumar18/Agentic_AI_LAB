@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "macros.html" import photo_thumb %}
+{% block title %}Triage{% endblock %}
+{% block content %}
+
+<div class="heading">
+  <div class="label">Step 1 of 4</div>
+  <h1>Photo Triage</h1>
+  <p>Photos grouped by day and location. Problem shots are flagged so you can deal with them in the next steps.</p>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat-box">
+    <div class="num">{{ stats.total }}</div>
+    <div class="lbl">Total Photos</div>
+  </div>
+  <div class="stat-box">
+    <div class="num">{{ stats.groups }}</div>
+    <div class="lbl">Day Groups</div>
+  </div>
+  <div class="stat-box">
+    <div class="num {% if stats.blurry > 0 %}warn{% endif %}">{{ stats.blurry }}</div>
+    <div class="lbl">Blurry</div>
+  </div>
+  <div class="stat-box">
+    <div class="num {% if stats.low_light > 0 %}warn{% endif %}">{{ stats.low_light }}</div>
+    <div class="lbl">Low-light</div>
+  </div>
+  <div class="stat-box">
+    <div class="num {% if stats.dup_pairs > 0 %}info{% endif %}">{{ stats.dup_pairs }}</div>
+    <div class="lbl">Duplicate Pairs</div>
+  </div>
+</div>
+
+<!-- Per group -->
+{% for group_name, photos in groups.items() %}
+<div class="card">
+  <h2>📍 {{ group_name }}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Photo</th>
+        <th>Sharpness</th>
+        <th>Brightness</th>
+        <th>People</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in photos %}
+      <tr>
+        <td>
+          {{ photo_thumb(p.filename, available_photos) }}
+          <div style="font-size:14px; font-weight:600; color:#333; margin-top:6px;">
+            {{ p.filename.replace('.jpg','').replace('_', ' ') | title }}
+          </div>
+          <div style="font-size:11px; color:#bbb; font-family:monospace; margin-top:2px;">{{ p.filename }}</div>
+        </td>
+        <td>
+          <div class="bar-wrap">
+            <div class="bar">
+              <div class="bar-fill {% if p.blur_score < 50 %}bar-bad{% else %}bar-good{% endif %}"
+                   style="width:{{ p.blur_score }}%"></div>
+            </div>
+            <span class="bar-num">{{ p.blur_score }}</span>
+          </div>
+        </td>
+        <td>
+          <div class="bar-wrap">
+            <div class="bar">
+              <div class="bar-fill {% if p.brightness_score < 35 %}bar-bad{% else %}bar-good{% endif %}"
+                   style="width:{{ p.brightness_score }}%"></div>
+            </div>
+            <span class="bar-num">{{ p.brightness_score }}</span>
+          </div>
+        </td>
+        <td style="font-size:14px; color:#555;">
+          {% if p.people_detected %}
+            {{ p.people_detected | join(', ') }}
+          {% else %}
+            <span style="color:#ccc;">None</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if p.filename in blurry %}
+            <span class="tag tag-warn">Blurry</span>
+          {% endif %}
+          {% if p.filename in low_light %}
+            <span class="tag tag-warn">Low-light</span>
+          {% endif %}
+          {% if p.dup_id %}
+            <span class="tag tag-dup">Duplicate</span>
+          {% endif %}
+          {% if not (p.filename in blurry or p.filename in low_light or p.dup_id) %}
+            <span class="tag tag-ok">✓ Good</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+
+<div class="btn-row">
+  <a href="/" class="btn btn-secondary">← Back</a>
+  <form method="post" action="/run-ai-draft" style="flex:1;">
+    <button type="submit" class="btn btn-primary" style="width:100%;">
+      Run AI Draft →
+    </button>
+  </form>
+</div>
+
+{% endblock %}

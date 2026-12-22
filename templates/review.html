@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "macros.html" import photo_thumb %}
+{% block title %}Review{% endblock %}
+{% block content %}
+
+<div class="heading">
+  <div class="label">Step 3 of 4 — Your Decisions</div>
+  <h1>Review &amp; Approve</h1>
+  <p>For each chapter: pick a cover photo, resolve any duplicates, then approve or rewrite the captions. Click <strong>Save &amp; Export</strong> when done.</p>
+</div>
+
+<form method="post" action="/save-decisions">
+{% for ch in chapters %}
+{% set ci = loop.index0 %}
+
+<div class="card">
+  <h2>{{ ch.chapter_title }}</h2>
+  <div class="sub">{{ ch.day }} &nbsp;·&nbsp; {{ ch.location }}</div>
+
+  <!-- ── 1. Cover photo ─────────────────────────────── -->
+  <div class="section-label">① Choose the cover photo</div>
+  {% if ch.subjective_flags %}
+  <div class="notice notice-warn" style="margin-bottom:12px;">
+    {% for flag in ch.subjective_flags %}
+      <div style="font-size:13px;">⚑ {{ flag }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="radio-row">
+    {% for fn in ch.kept_photos %}
+    {% set p = photo_map[fn] %}
+    <label class="radio-card">
+      <input type="radio" name="cover_{{ ci }}" value="{{ fn }}"
+             {% if fn == ch.cover_photo %}checked{% endif %}>
+      <div style="border-radius:6px; overflow:hidden; margin-bottom:8px; border:1px solid #e8e4de;">
+        {{ photo_thumb(fn, available_photos, is_cover=(fn == ch.cover_photo)) }}
+      </div>
+      <div class="rc-title">
+        {{ fn.replace('.jpg','').replace('_',' ') | title }}
+      </div>
+      <div class="rc-desc">{{ p.scene_description[:80] }}{% if p.scene_description|length > 80 %}…{% endif %}</div>
+    </label>
+    {% endfor %}
+  </div>
+
+  <!-- ── 2. Duplicates ──────────────────────────────── -->
+  {% if ch.dup_conflicts %}
+  <hr>
+  <div class="section-label">② Resolve duplicate photos — keep one</div>
+  {% for dc in ch.dup_conflicts %}
+  <div class="notice notice-info" style="margin-bottom:12px;">
+    <div style="font-size:13px; font-weight:600; margin-bottom:8px;">
+      Two very similar shots — which one do you prefer?
+    </div>
+    <div class="radio-row">
+      {% for fn in dc.pair %}
+      {% set p = photo_map[fn] %}
+      <label class="radio-card">
+        <input type="radio" name="dup_{{ ci }}_{{ dc.gid }}" value="{{ fn }}"
+               {% if loop.first %}checked{% endif %}>
+        <div style="border-radius:6px; overflow:hidden; margin-bottom:8px; border:1px solid #e8e4de;">
+          {{ photo_thumb(fn, available_photos) }}
+        </div>
+        <div class="rc-title">
+          {{ fn.replace('.jpg','').replace('_',' ') | title }}
+          {% if p.blur_score >= 50 %}
+            <span class="tag tag-ok" style="margin-left:4px; font-size:11px;">Sharp</span>
+          {% else %}
+            <span class="tag tag-warn" style="margin-left:4px; font-size:11px;">Blurry</span>
+          {% endif %}
+        </div>
+        <div class="rc-desc">{{ p.scene_description[:80] }}{% if p.scene_description|length > 80 %}…{% endif %}</div>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <!-- ── 3. Flagged photos ──────────────────────────── -->
+  {% if ch.flagged_in_kept %}
+  <hr>
+  <div class="section-label">③ Flagged photos — keep or remove?</div>
+  {% for fn in ch.flagged_in_kept %}
+  {% set p = photo_map[fn] %}
+  <div style="display:flex; align-items:center; gap:16px; padding:10px 14px; background:#fffbf0; border:1px solid #f0d888; border-radius:8px; margin-bottom:10px; flex-wrap:wrap;">
+    <div style="flex:1;">
+      <div style="font-size:15px; font-weight:600;">
+        {{ fn.replace('.jpg','').replace('_',' ') | title }}
+      </div>
+      <div style="font-size:13px; color:#888; margin-top:2px;">{{ p.scene_description[:80] }}…</div>
+      <div style="margin-top:4px;">
+        {% if fn in blurry %}<span class="tag tag-warn">Blurry</span>{% endif %}
+        {% if fn in low_light %}<span class="tag tag-warn">Low-light</span>{% endif %}
+      </div>
+    </div>
+    <div style="display:flex; gap:16px;">
+      <label style="display:flex; align-items:center; gap:6px; font-size:15px; font-weight:600; cursor:pointer; color:#2a7a2a;">
+        <input type="radio" name="flag_{{ ci }}_{{ loop.index0 }}" value="keep" style="accent-color:#2a7a2a;"> Keep
+      </label>
+      <label style="display:flex; align-items:center; gap:6px; font-size:15px; font-weight:600; cursor:pointer; color:#aa2020;">
+        <input type="radio" name="flag_{{ ci }}_{{ loop.index0 }}" value="remove" checked style="accent-color:#aa2020;"> Remove
+      </label>
+    </div>
+    <input type="hidden" name="flag_fn_{{ ci }}_{{ loop.index0 }}" value="{{ fn }}">
+  </div>
+  {% endfor %}
+  <input type="hidden" name="flag_count_{{ ci }}" value="{{ ch.flagged_in_kept|length }}">
+  {% endif %}
+
+  <!-- ── 4. Captions ───────────────────────────────── -->
+  <hr>
+  <div class="section-label">④ Approve or edit captions</div>
+  <p style="font-size:14px; color:#888; margin-bottom:14px;">Leave as-is to approve, or type a new caption.</p>
+
+  {% for fn in ch.kept_photos %}
+  <div class="field">
+    <label>
+      {{ fn.replace('.jpg','').replace('_',' ') | title }}
+      <span class="sublabel">&nbsp;—&nbsp;{{ fn }}</span>
+    </label>
+    <textarea name="caption_{{ ci }}_{{ fn }}" rows="2">{{ draft_captions.get(fn, '') }}</textarea>
+  </div>
+  {% endfor %}
+
+  <!-- Hidden fields -->
+  <input type="hidden" name="chapter_title_{{ ci }}"    value="{{ ch.chapter_title }}">
+  <input type="hidden" name="chapter_day_{{ ci }}"      value="{{ ch.day }}">
+  <input type="hidden" name="chapter_location_{{ ci }}" value="{{ ch.location }}">
+  <input type="hidden" name="kept_photos_{{ ci }}"      value="{{ ch.kept_photos | join(',') }}">
+  <input type="hidden" name="all_photos_{{ ci }}"       value="{{ (ch.kept_photos + ch.dropped_photos) | join(',') }}">
+  {% for dc in ch.dup_conflicts %}
+  <input type="hidden" name="dup_pair_{{ ci }}_{{ dc.gid }}" value="{{ dc.pair | join(',') }}">
+  {% endfor %}
+  <input type="hidden" name="dup_count_{{ ci }}"  value="{{ ch.dup_conflicts | length }}">
+  <input type="hidden" name="dup_gids_{{ ci }}"   value="{{ ch.dup_conflicts | map(attribute='gid') | join(',') }}">
+</div>
+
+{% endfor %}
+
+<input type="hidden" name="chapter_count" value="{{ chapters | length }}">
+
+<div class="btn-row">
+  <a href="/ai-draft" class="btn btn-secondary">← Back</a>
+  <button type="submit" class="btn btn-green">Save &amp; Export Album →</button>
+</div>
+
+</form>
+
+{% endblock %}

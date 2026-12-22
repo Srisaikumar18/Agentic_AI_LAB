@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "macros.html" import photo_thumb %}
+{% block title %}AI Draft{% endblock %}
+{% block content %}
+
+<div class="heading">
+  <div class="label">Step 2 of 4</div>
+  <h1>AI Draft</h1>
+  <p>The AI has organised your photos into {{ chapters|length }} chapters and written a caption for each one. Look it over, then proceed to make your decisions.</p>
+</div>
+
+{% for ch in chapters %}
+<div class="card">
+
+  <!-- Chapter header -->
+  <h2>{{ ch.chapter_title }}</h2>
+  <div class="sub">{{ ch.day }} &nbsp;·&nbsp; {{ ch.location }}</div>
+
+  <!-- AI note if subjective -->
+  {% if ch.subjective_flags %}
+  <div class="notice notice-warn">
+    <strong>⚑ AI flagged a subjective choice</strong><br>
+    {% for flag in ch.subjective_flags %}
+      <span style="font-size:14px;">{{ flag }}</span>{% if not loop.last %}<br>{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Photos kept -->
+  <div class="section-label">Kept photos ({{ ch.kept_photos|length }})</div>
+  {% for fn in ch.kept_photos %}
+  <div style="display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid #f0ede8;">
+    <div style="width:90px; flex-shrink:0; border-radius:6px; overflow:hidden; border:1px solid #e8e4de;">
+      {{ photo_thumb(fn, available_photos, is_cover=(fn == ch.cover_photo)) }}
+    </div>
+    <div style="flex:1;">
+      <div style="font-size:15px; font-weight:600; color:#222; margin-bottom:2px;">
+        {{ fn.replace('.jpg','').replace('_',' ') | title }}
+        {% if fn == ch.cover_photo %}
+          <span class="tag tag-cover" style="margin-left:6px;">Cover</span>
+        {% endif %}
+      </div>
+      <div style="font-size:13px; color:#bbb; font-family:monospace; margin-bottom:4px;">{{ fn }}</div>
+      <div style="font-size:14px; color:#555; font-style:italic;">
+        "{{ draft_captions.get(fn, '—') }}"
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Photos dropped -->
+  {% if ch.dropped_photos %}
+  <div class="section-label">Dropped by AI ({{ ch.dropped_photos|length }})</div>
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    {% for fn in ch.dropped_photos %}
+      <span class="tag tag-drop" style="font-size:13px; padding:4px 10px;">
+        ✕ {{ fn.replace('.jpg','').replace('_',' ') | title }}
+      </span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endfor %}
+
+<div class="btn-row">
+  <a href="/triage" class="btn btn-secondary">← Back</a>
+  <a href="/review" class="btn btn-primary">Make My Decisions →</a>
+</div>
+
+{% endblock %}

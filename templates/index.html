@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<div style="text-align:center; padding: 40px 0 32px;">
+  <div style="font-size:48px; margin-bottom:16px;">📷</div>
+  <h1 style="font-size:30px; font-weight:700; color:#111; margin-bottom:10px;">MemoryLens</h1>
+  <p style="font-size:16px; color:#777; max-width:400px; margin:0 auto 32px;">
+    AI-powered photo album curator. The AI organises your photos into chapters and writes captions — you approve every decision.
+  </p>
+
+  <!-- How it works -->
+  <div style="display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:32px;">
+    <div style="text-align:center; padding:12px 20px; background:#fff; border:1px solid #e0ddd8; border-radius:8px; min-width:110px;">
+      <div style="font-size:24px;">🔍</div>
+      <div style="font-size:13px; color:#555; margin-top:4px; font-weight:600;">Triage</div>
+      <div style="font-size:12px; color:#aaa;">Flag issues</div>
+    </div>
+    <div style="font-size:20px; color:#ccc;">→</div>
+    <div style="text-align:center; padding:12px 20px; background:#fff; border:1px solid #e0ddd8; border-radius:8px; min-width:110px;">
+      <div style="font-size:24px;">🤖</div>
+      <div style="font-size:13px; color:#555; margin-top:4px; font-weight:600;">AI Draft</div>
+      <div style="font-size:12px; color:#aaa;">Chapters & captions</div>
+    </div>
+    <div style="font-size:20px; color:#ccc;">→</div>
+    <div style="text-align:center; padding:12px 20px; background:#fff; border:1px solid #e0ddd8; border-radius:8px; min-width:110px;">
+      <div style="font-size:24px;">✍️</div>
+      <div style="font-size:13px; color:#555; margin-top:4px; font-weight:600;">Review</div>
+      <div style="font-size:12px; color:#aaa;">Your decisions</div>
+    </div>
+    <div style="font-size:20px; color:#ccc;">→</div>
+    <div style="text-align:center; padding:12px 20px; background:#fff; border:1px solid #e0ddd8; border-radius:8px; min-width:110px;">
+      <div style="font-size:24px;">📖</div>
+      <div style="font-size:13px; color:#555; margin-top:4px; font-weight:600;">Album</div>
+      <div style="font-size:12px; color:#aaa;">Export & view</div>
+    </div>
+  </div>
+
+  <!-- Status card -->
+  <div style="max-width:360px; margin:0 auto;">
+    {% if llm_mode == "live" %}
+    <div class="notice notice-green" style="margin-bottom:12px;">
+      🟢 &nbsp;Live Gemini AI connected
+    </div>
+    {% else %}
+    <div class="notice notice-info" style="margin-bottom:12px;">
+      🔵 &nbsp;Using demo AI &nbsp;·&nbsp; Set <code>GEMINI_API_KEY</code> for live
+    </div>
+    {% endif %}
+
+    <p style="font-size:14px; color:#999; margin-bottom:20px;">
+      {{ photo_count }} photos ready in <code>sample_photos.json</code>
+    </p>
+
+    <form method="post" action="/run-triage">
+      <button type="submit" class="btn btn-primary" style="width:100%; font-size:16px; padding:12px;">
+        Start Curation →
+      </button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
